@@ -18,6 +18,12 @@ builder.Services.AddDbContext<CrudeTrackerDbContext>(options =>
 
 builder.Services.AddControllers();
 
+// Let the Vite dev server (web/) read API responses from the browser.
+builder.Services.AddCors(options => options.AddPolicy("web", policy =>
+    policy.WithOrigins("http://localhost:5173")
+          .AllowAnyHeader()
+          .AllowAnyMethod()));
+
 var app = builder.Build();
 
 
@@ -28,6 +34,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("web");
 
 app.MapControllers();
 app.Run();
