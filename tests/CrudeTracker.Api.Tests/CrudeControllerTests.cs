@@ -89,4 +89,56 @@ public class CrudeControllerTests
 
         Assert.IsType<BadRequestObjectResult>(result);
     }
+
+    [Fact]
+    public async Task GetWeekly_FromEqualsTo_ReturnsThatSingleWeek()
+    {
+        var day = new DateOnly(2026, 10, 9);
+
+        var rows = OkRows(await CreateController().GetWeekly(day, day));
+
+        Assert.Equal(day, Assert.Single(rows).Period);
+    }
+
+    [Fact]
+    public async Task GetWeekly_RangeBetweenWeeks_ReturnsEmptyOk()
+    {
+        // Valid range that just doesn't contain a report date: 200 with [], not 404.
+        var rows = OkRows(await CreateController().GetWeekly(
+            new DateOnly(2026, 10, 10), new DateOnly(2026, 10, 15)));
+
+        Assert.Empty(rows);
+    }
+
+    [Fact]
+    public async Task GetWeekly_RangeAfterAllData_ReturnsEmptyOk()
+    {
+        var rows = OkRows(await CreateController().GetWeekly(new DateOnly(2027, 1, 1), null));
+
+        Assert.Empty(rows);
+    }
+
+    [Fact]
+    public async Task GetWeekly_EmptyDatabase_ReturnsEmptyOk()
+    {
+        var options = new DbContextOptionsBuilder<CrudeTrackerDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        var rows = OkRows(await new CrudeController(new CrudeTrackerDbContext(options)).GetWeekly(null, null));
+
+        Assert.Empty(rows);
+    }
+
+    [Fact]
+    public async Task GetWeekly_FromAfterTo_MessageNamesBothDates()
+    {
+        var result = await CreateController().GetWeekly(
+            new DateOnly(2026, 10, 16), new DateOnly(2026, 9, 18));
+
+        var bad = Assert.IsType<BadRequestObjectResult>(result);
+        var message = Assert.IsType<string>(bad.Value);
+        Assert.Contains(new DateOnly(2026, 10, 16).ToString(), message);
+        Assert.Contains(new DateOnly(2026, 9, 18).ToString(), message);
+    }
 }
