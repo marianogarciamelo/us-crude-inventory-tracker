@@ -9,5 +9,6 @@
     <Project Path="tests/CrudeTracker.Api.Tests/CrudeTracker.Api.Tests.csproj" />
     <Project Path="tests/CrudeTracker.Core.Tests/CrudeTracker.Core.Tests.csproj" />
     <Project Path="tests/CrudeTracker.Data.Tests/CrudeTracker.Data.Tests.csproj" />
+    <Project Path="tests/CrudeTracker.Ingestion.Tests/CrudeTracker.Ingestion.Tests.csproj" />
   </Folder>
 </Solution>

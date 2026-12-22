@@ -9,9 +9,15 @@ namespace CrudeTracker.Ingestion;
 public class EiaClient
 {
     private readonly string _apiKey;
-    public EiaClient(string apiKey)
+    private readonly HttpClient _http;
+
+    public EiaClient(string apiKey) : this(apiKey, new HttpClient()) { }
+
+    // Tests pass an HttpClient with a fake handler so no real request is made.
+    public EiaClient(string apiKey, HttpClient http)
     {
         _apiKey = apiKey;
+        _http = http;
 
         if (string.IsNullOrEmpty(_apiKey)) {
             throw new ArgumentException("EIA_API_KEY key is required");
@@ -30,8 +36,7 @@ public class EiaClient
         + "&sort[0][column]=period&sort[0][direction]=desc"
         + "&length=5000";
 
-        using var http = new HttpClient();
-        var json = await http.GetStringAsync(url);
+        var json = await _http.GetStringAsync(url);
         var options = new JsonSerializerOptions 
         {
             PropertyNameCaseInsensitive = true,
