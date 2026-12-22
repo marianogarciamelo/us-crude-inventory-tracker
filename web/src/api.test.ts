@@ -102,6 +102,19 @@ describe("presetRange", () => {
   it("All has no bounds", () => {
     expect(presetRange("All")).toEqual({ preset: "All" });
   });
+
+  it("uses the user's local date in the evening west of UTC", () => {
+    // 21:30 on Dec 21 in New York is already Dec 22 in UTC.
+    vi.setSystemTime(new Date("2026-12-22T02:30:00Z"));
+
+    expect(presetRange("3M").from).toBe("2026-09-21");
+  });
+
+  it("clamps to the last day of a shorter month", () => {
+    vi.setSystemTime(new Date("2026-05-31T15:00:00Z"));
+
+    expect(presetRange("3M").from).toBe("2026-02-28");
+  });
 });
 
 describe("fetchWeekly", () => {

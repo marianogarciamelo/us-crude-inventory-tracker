@@ -66,10 +66,15 @@ const PRESET_MONTHS: Record<Exclude<Preset, "All" | "Custom">, number> = {
   "5Y": 60,
 };
 
+/** Today's local date minus N months, clamped to month end (May 31 - 3M = Feb 28). */
 function monthsAgo(months: number): string {
-  const d = new Date();
-  d.setMonth(d.getMonth() - months);
-  return d.toISOString().slice(0, 10);
+  const now = new Date();
+  const target = new Date(now.getFullYear(), now.getMonth() - months, 1);
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  target.setDate(Math.min(now.getDate(), lastDay));
+  // Build the string from local parts; toISOString() would convert to UTC and can shift the day.
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}`;
 }
 
 /** Range for a preset button: from = N months before today, no upper bound. */
